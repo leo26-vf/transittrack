@@ -6,11 +6,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-SECRET_KEY = 'django-insecure-tintur(n$u6ip%51dskj9j3ljern80vb)gqlmed^%==!)-#ijq'
-
+SECRET_KEY = os.getenv("SECRET_KEY", "minihatech-secret-key-2026")
 DEBUG = True
-
 ALLOWED_HOSTS = ["*"]
 
 INSTALLED_APPS = [
@@ -31,7 +28,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    "corsheaders.middleware.CorsMiddleware",   # ← DOIT être en premier
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -60,16 +57,14 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION  = "config.asgi.application"
 
-# ── Django Channels (WebSocket GPS live) ──────────────────
-ASGI_APPLICATION = "config.asgi.application"
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels.layers.InMemoryChannelLayer"
     }
 }
 
-# ── Base de données ────────────────────────────────────────
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -77,7 +72,6 @@ DATABASES = {
     }
 }
 
-# ── JWT ───────────────────────────────────────────────────
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -85,6 +79,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
 }
 
 SIMPLE_JWT = {
@@ -93,15 +89,24 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-# ── CORS (Flutter peut appeler l'API) ─────────────────────
-CORS_ALLOW_ALL_ORIGINS = True
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:52276",
-    "http://localhost:5173",
-    "http://127.0.0.1:8000",
+# ── CORS — autorise Flutter Web ───────────────────────────
+CORS_ALLOW_ALL_ORIGINS   = True
+CORS_ALLOW_CREDENTIALS   = True
+CORS_ALLOW_METHODS       = [
+    "DELETE", "GET", "OPTIONS", "PATCH", "POST", "PUT"
+]
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "accept-encoding",
+    "authorization",
+    "content-type",
+    "dnt",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
 ]
 
-# ── Validation mots de passe ──────────────────────────────
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -115,85 +120,36 @@ USE_I18N      = True
 USE_TZ        = True
 
 STATIC_URL = "/static/"
+MEDIA_URL  = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# ── JAZZMIN — Interface Admin Moderne ─────────────────────
+# ── JAZZMIN ───────────────────────────────────────────────
 JAZZMIN_SETTINGS = {
-    # Titre
-    "site_title":     "TransitTrack",
-    "site_header":    "TransitTrack",
-    "site_brand":     "TransitTrack",
-    "welcome_sign":   "Bienvenue sur TransitTrack GPS",
-    "copyright":      "HATECH Djibouti 2026",
-
-    # Icône du site
-    "site_icon":      None,
-    "site_logo":      None,
-
-    # Liens rapides en haut
-    "topmenu_links": [
-        {"name": "Dashboard",  "url": "admin:index"},
-        {"name": "Véhicules",  "url": "admin:vehicles_vehicle_changelist"},
-        {"name": "Positions",  "url": "admin:positions_gpsposition_changelist"},
-        {"name": "API",        "url": "/api/vehicles/", "new_window": True},
-    ],
-
-    # Menu latéral
-    "show_sidebar":          True,
-    "navigation_expanded":   True,
-    "hide_apps":             [],
-    "hide_models":           [],
-
-    # Icônes des modèles
+    "site_title":   "TransitTrack",
+    "site_header":  "TransitTrack",
+    "site_brand":   "TransitTrack",
+    "welcome_sign": "Bienvenue sur TransitTrack GPS",
+    "copyright":    "HATECH Djibouti 2026",
     "icons": {
-        "auth":                      "fas fa-users-cog",
-        "auth.user":                 "fas fa-user",
-        "auth.Group":                "fas fa-users",
-        "vehicles.Vehicle":          "fas fa-truck",
-        "vehicles.GpsTracker":       "fas fa-satellite",
-        "positions.GpsPosition":     "fas fa-map-marker-alt",
+        "auth":                  "fas fa-users-cog",
+        "auth.user":             "fas fa-user",
+        "vehicles.Vehicle":      "fas fa-truck",
+        "vehicles.GpsTracker":   "fas fa-satellite",
+        "positions.GpsPosition": "fas fa-map-marker-alt",
     },
-
-    "default_icon_parents": "fas fa-folder",
+    "default_icon_parents":  "fas fa-folder",
     "default_icon_children": "fas fa-circle",
-
-    # Interface
-    "related_modal_active":  True,
-    "custom_css":            None,
-    "custom_js":             None,
-    "use_google_fonts_cdn":  True,
     "show_ui_builder":       True,
-    "changeform_format":     "horizontal_tabs",
 }
 
 JAZZMIN_UI_TWEAKS = {
-    "navbar_small_text":     False,
-    "footer_small_text":     False,
-    "body_small_text":       False,
-    "brand_small_text":      False,
-    "brand_colour":          "navbar-primary",
-    "accent":                "accent-primary",
-    "navbar":                "navbar-dark",
-    "no_navbar_border":      False,
-    "navbar_fixed":          True,
-    "layout_boxed":          False,
-    "footer_fixed":          False,
-    "sidebar_fixed":         True,
-    "sidebar":               "sidebar-dark-primary",
-    "sidebar_nav_small_text": False,
-    "sidebar_disable_expand": False,
-    "sidebar_nav_child_indent": True,
-    "sidebar_nav_compact_style": False,
-    "sidebar_nav_legacy_style": False,
-    "sidebar_nav_flat_style": False,
-    "theme":                 "darkly",
-    "dark_mode_theme":       "darkly",
-    "button_classes": {
-        "primary":   "btn-primary",
-        "secondary": "btn-secondary",
-        "info":      "btn-info",
-        "warning":   "btn-warning",
-        "danger":    "btn-danger",
-        "success":   "btn-success",
-    },
+    "theme":           "darkly",
+    "dark_mode_theme": "darkly",
+    "navbar":          "navbar-dark",
+    "sidebar":         "sidebar-dark-primary",
+    "brand_colour":    "navbar-primary",
+    "navbar_fixed":    True,
+    "sidebar_fixed":   True,
 }
