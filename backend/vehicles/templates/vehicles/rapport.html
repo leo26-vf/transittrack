@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; } 
+
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: #1A1A1A;
+    background: #fff;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: #FF6B00;
+    color: white;
+    padding: 28px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header-left h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .header-left p {
+    font-size: 13px;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  .header-right {
+    text-align: right;
+    font-size: 12px;
+    opacity: 0.9;
+  }
+
+  .header-right .date {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* ── Info bande ── */
+  .info-band {
+    background: #FFF3E0;
+    border-left: 4px solid #FF6B00;
+    padding: 12px 32px;
+    font-size: 12px;
+    color: #854F0B;
+    display: flex;
+    gap: 24px;
+  }
+
+  /* ── Stats ── */
+  .stats {
+    display: flex;
+    gap: 16px;
+    padding: 24px 32px;
+    background: #F5F5F5;
+  }
+
+  .stat-card {
+    flex: 1;
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border-top: 3px solid #FF6B00;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .stat-card .value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #FF6B00;
+  }
+
+  .stat-card .label {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .stat-card.green .value  { color: #2E7D32; }
+  .stat-card.green         { border-top-color: #2E7D32; }
+  .stat-card.gray .value   { color: #757575; }
+  .stat-card.gray          { border-top-color: #757575; }
+
+  /* ── Section titre ── */
+  .section-title {
+    padding: 20px 32px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1A1A1A;
+    border-bottom: 2px solid #FF6B00;
+    margin: 0 32px;
+  }
+
+  /* ── Table ── */
+  .table-wrap {
+    padding: 16px 32px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  thead tr {
+    background: #FF6B00;
+    color: white;
+  }
+
+  thead th {
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.3px;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #FFF8F0;
+  }
+
+  tbody tr:hover {
+    background: #FFF3E0;
+  }
+
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #F0F0F0;
+    vertical-align: middle;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .badge-green {
+    background: #E8F5E9;
+    color: #2E7D32;
+  }
+
+  .badge-gray {
+    background: #F5F5F5;
+    color: #757575;
+  }
+
+  .badge-orange {
+    background: #FFF3E0;
+    color: #FF6B00;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 32px;
+    padding: 16px 32px;
+    background: #F5F5F5;
+    border-top: 2px solid #FF6B00;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #888;
+  }
+
+  /* ── Page break ── */
+  .page-break { page-break-after: always; }
+
+  /* ── Résumé véhicule ── */
+  .vehicle-detail {
+    margin: 12px 32px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #F0F0F0;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  .vehicle-detail h3 {
+    font-size: 14px;
+    color: #FF6B00;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .vehicle-detail .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .vehicle-detail .item label {
+    font-size: 10px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .vehicle-detail .item value {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1A1A1A;
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────── -->
+  <div class="header">
+    <div class="header-left">
+      <h1>TransitTrack</h1>
+      <p>Rapport de flotte — HATECH Djibouti</p>
+    </div>
+    <div class="header-right">
+      <div class="date">
+        {{ generated_at|date:"d/m/Y à H:i" }}
+      </div>
+      <div>Généré par : {{ user }}</div>
+      <div>© 2026 HATECH Djibouti</div>
+    </div>
+  </div>
+
+  <!-- ── Bande info ─────────────────────────── -->
+  <div class="info-band">
+    <span>📋 Rapport de suivi GPS de flotte</span>
+    <span>🗓 Période : Toutes les données disponibles</span>
+    <span>👤 Utilisateur : {{ user }}</span>
+  </div>
+
+  <!-- ── Stats ─────────────────────────────── -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="value">{{ total }}</div>
+      <div class="label">Total Véhicules</div>
+    </div>
+    <div class="stat-card green">
+      <div class="value">{{ online }}</div>
+      <div class="label">En ligne</div>
+    </div>
+    <div class="stat-card gray">
+      <div class="value">{{ total|add:"-"|add:online }}</div>
+      <div class="label">Hors ligne</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">
+        {% for v in vehicles %}
+          {% if v.total_positions %}
+            {{ v.total_positions|add:"0" }}
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="label">Positions GPS</div>
+    </div>
+  </div>
+
+  <!-- ── Tableau véhicules ──────────────────── -->
+  <div class="section-title">
+    Liste des véhicules
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Immatriculation</th>
+          <th>Marque / Modèle</th>
+          <th>Chauffeur</th>
+          <th>Statut</th>
+          <th>Positions GPS</th>
+          <th>Dernière position</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vehicles %}
+        <tr>
+          <td><strong>{{ v.immatriculation }}</strong></td>
+          <td>{{ v.marque }} {{ v.modele }}</td>
+          <td>{{ v.chauffeur|default:"Non assigné" }}</td>
+          <td>
+            {% if v.online %}
+              <span class="badge badge-green">En ligne</span>
+            {% else %}
+              <span class="badge badge-gray">Hors ligne</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge badge-orange">
+              {{ v.total_positions }} pts
+            </span>
+          </td>
+          <td>
+            {% if v.last_position %}
+              {{ v.last_position.latitude|floatformat:4 }},
+              {{ v.last_position.longitude|floatformat:4 }}
+              <br>
+              <small style="color:#888;">
+                {{ v.last_position.speed }} km/h
+              </small>
+            {% else %}
+              <span style="color:#888;">Aucune donnée</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" style="text-align:center;
+              color:#888; padding:24px;">
+            Aucun véhicule enregistré
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Détail par véhicule ────────────────── -->
+  <div class="section-title" style="margin-top:20px;">
+    Détail par véhicule
+  </div>
+
+  {% for v in vehicles %}
+  <div class="vehicle-detail">
+    <h3>
+      {{ v.immatriculation }} —
+      {{ v.marque }} {{ v.modele }}
+    </h3>
+    <div class="grid">
+      <div class="item">
+        <label>Chauffeur</label>
+        <value>{{ v.chauffeur|default:"Non assigné" }}</value>
+      </div>
+      <div class="item">
+        <label>Statut</label>
+        <value>
+          {% if v.online %}En ligne{% else %}Hors ligne{% endif %}
+        </value>
+      </div>
+      <div class="item">
+        <label>Total positions GPS</label>
+        <value>{{ v.total_positions }}</value>
+      </div>
+      {% if v.last_position %}
+      <div class="item">
+        <label>Dernière latitude</label>
+        <value>{{ v.last_position.latitude|floatformat:6 }}</value>
+      </div>
+      <div class="item">
+        <label>Dernière longitude</label>
+        <value>{{ v.last_position.longitude|floatformat:6 }}</value>
+      </div>
+      <div class="item">
+        <label>Dernière vitesse</label>
+        <value>{{ v.last_position.speed }} km/h</value>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- ── Footer ────────────────────────────── -->
+  <div class="footer">
+    <span>TransitTrack — Rapport automatique</span>
+    <span>HATECH Djibouti 2026</span>
+    <span>
+      Généré le {{ generated_at|date:"d/m/Y à H:i" }}
+    </span>
+  </div> //
+
+
+</body>
+</html>

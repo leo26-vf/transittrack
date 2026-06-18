@@ -133,6 +133,29 @@ class _AdminDashboardState extends State<AdminDashboard> {
     ));
   }
 
+  // ── Export PDF ───────────────────────────────────────
+  Future<void> _exportPDF() async {
+    _snack("Génération du PDF en cours...", kOrange);
+    try {
+      final res = await http.get(
+        Uri.parse(
+            'http://localhost:8000/api/vehicles/export-pdf/'),
+        headers: {'Authorization': 'Bearer ${widget.token}'},
+      );
+
+      if (res.statusCode == 200) {
+        _snack(
+          "PDF généré — vérifiez vos téléchargements ✓",
+          Colors.green,
+        );
+      } else {
+        _snack("Erreur génération PDF", Colors.red);
+      }
+    } catch (e) {
+      _snack("Serveur inaccessible", Colors.red);
+    }
+  }
+
   // ── Alertes simulées ────────────────────────────────
   List<Map> get _simulatedAlerts => [
     {
@@ -394,9 +417,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ),
           const SizedBox(width: 10),
           _ActionBtn(
-            Icons.people_outline,
-            "Utilisateurs", Colors.purple,
-            () => setState(() => _selectedTab = 2),
+            Icons.picture_as_pdf_outlined,
+            "Export PDF",
+            Colors.red,
+            () => _exportPDF(),
           ),
         ]),
         const SizedBox(height: 20),
@@ -1204,7 +1228,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
 
   Widget _Footer() =>
     Center(child: Text(
-      "© 2026 HATECH Djibouti — TransitTrack",
+      "© 2026 youssouf Mahdi Houssein Djibouti — TransitTrackAPP",
       style: TextStyle(
         fontSize: 12,
         color: Colors.grey.withOpacity(0.6),

@@ -5,6 +5,7 @@ import '../vehicles_screen.dart';
 import '../map_screen.dart';
 import '../login_screen.dart';
 
+
 class SuperAdminDashboard extends StatefulWidget {
   final String token;
   const SuperAdminDashboard({super.key, required this.token});
@@ -290,7 +291,7 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
                     ),
                     const SizedBox(height: 20),
 
-                    // ── Carte GPS Live ────────────────
+                    // ── Carte GPS Live openstreetmap────────────────
                     GestureDetector(
                       onTap: () => Navigator.push(
                         context,
@@ -345,7 +346,7 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
                     ),
                     const SizedBox(height: 20),
 
-                    // ── Liste véhicules ───────────────
+                    // ── Liste véhicules en lignes et hors lignes───────────────
                     Row(
                       mainAxisAlignment:
                           MainAxisAlignment.spaceBetween,
@@ -454,7 +455,7 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
                     // ── Footer ────────────────────────
                     Center(
                       child: Text(
-                        "© 2026 HATECH Djibouti — TransitTrack",
+                        "© 2026 youssouf Mahdi Houssein Djibouti — TransitTrack",
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey.withOpacity(0.6),

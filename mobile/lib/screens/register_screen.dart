@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:http/http.dart' as http; 
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
+
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -14,7 +15,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nomController        = TextEditingController();
   final _emailController      = TextEditingController();
   final _usernameController   = TextEditingController();
-  final _passwordController   = TextEditingController();
+  final _passwordController   = TextEditingController();  
   final _confirmController    = TextEditingController();
   final _entrepriseController = TextEditingController();
 
@@ -24,6 +25,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _error;
   String? _success;
 
+  // ── Sélection entreprise (liste depuis l'API) ───────
+  List   _entreprises    = [];
+  int?   _selectedEntId;
+  bool   _loadingEnt     = false;
+
   // ── Couleurs TransitTrack ───────────────────────────
   static const kOrange      = Color(0xFFFF6B00);
   static const kOrangeLight = Color(0xFFFFF3E0);
@@ -31,6 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   static const kGray        = Color(0xFF888888);
   static const kGrayLight   = Color(0xFFF5F5F5);
   static const kBorder      = Color(0xFFFFCC88);
+  static const kDark        = Color(0xFF1A1A1A);
 
   final List<Map<String, dynamic>> _roles = [
     {
@@ -45,19 +52,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
       "icon":  Icons.drive_eta_outlined,
       "desc":  "Gérer mes trajets",
     },
-    {
-      "value": "gestionnaire",
-      "label": "Gestionnaire",
-      "icon":  Icons.manage_accounts_outlined,
-      "desc":  "Gérer la flotte",
-    },
-    {
-      "value": "admin",
-      "label": "Admin",
-      "icon":  Icons.business_outlined,
-      "desc":  "Administrer",
-    },
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEntreprises();
+  }
+
+  Future<void> _loadEntreprises() async {
+    setState(() => _loadingEnt = true);
+    try {
+      final res = await http.get(
+        Uri.parse(
+          'http://localhost:8000/api/users/entreprises/'),
+      );
+      if (res.statusCode == 200) {
+        setState(() {
+          _entreprises = jsonDecode(res.body);
+          _loadingEnt  = false;
+        });
+      } else {
+        setState(() => _loadingEnt = false);
+      }
+    } catch (e) {
+      setState(() => _loadingEnt = false);
+    }
+  }
 
   Future<void> _register() async {
     if (_nomController.text.isEmpty ||
@@ -87,12 +108,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Uri.parse('http://localhost:8000/api/users/register/'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
-          'username':   _usernameController.text.trim(),
-          'email':      _emailController.text.trim(),
-          'password':   _passwordController.text,
-          'nom':        _nomController.text.trim(),
-          'entreprise': _entrepriseController.text.trim(),
-          'role':       _selectedRole,
+          'username':      _usernameController.text.trim(),
+          'email':         _emailController.text.trim(),
+          'password':      _passwordController.text,
+          'nom':           _nomController.text.trim(),
+          'role':          _selectedRole,
+          'entreprise_id': _selectedEntId,
         }),
       );
 
@@ -332,12 +353,63 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           Icons.account_circle_outlined),
                       const SizedBox(height: 16),
 
-                      // ── Entreprise ──────────────────
+                      // ── Entreprise (texte libre) ────
                       _label("Entreprise (optionnel)"),
                       const SizedBox(height: 8),
                       _field(_entrepriseController,
                           "Ex: HATECH Djibouti",
                           Icons.business_outlined),
+                      const SizedBox(height: 24),
+
+                      // ── Sélection entreprise (liste) ─
+                      _label("Société de transit *"),
+                      const SizedBox(height: 8),
+                      _loadingEnt
+                          ? const Center(child: CircularProgressIndicator(
+                              color: kOrange, strokeWidth: 2))
+                          : Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: kWhite,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                    color: kBorder, width: 1.5),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<int>(
+                                  value:       _selectedEntId,
+                                  isExpanded:  true,
+                                  hint: const Text(
+                                    "Choisissez votre société",
+                                    style: TextStyle(
+                                        color: kGray, fontSize: 13),
+                                  ),
+                                  icon: const Icon(
+                                      Icons.keyboard_arrow_down,
+                                      color: kOrange),
+                                  items: _entreprises
+                                      .map<DropdownMenuItem<int>>((e) {
+                                    return DropdownMenuItem<int>(
+                                      value: e['id'] as int,
+                                      child: Row(children: [
+                                        const Icon(
+                                            Icons.business_outlined,
+                                            color: kOrange, size: 18),
+                                        const SizedBox(width: 10),
+                                        Text(e['nom'] as String,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            color: kDark,
+                                          )),
+                                      ]),
+                                    );
+                                  }).toList(),
+                                  onChanged: (val) => setState(
+                                      () => _selectedEntId = val),
+                                ),
+                              ),
+                            ),
                       const SizedBox(height: 24),
 
                       // ── Séparateur ──────────────────
@@ -369,7 +441,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         physics: const NeverScrollableScrollPhysics(),
                         crossAxisSpacing: 10,
                         mainAxisSpacing: 10,
-                        childAspectRatio: 2.4,
+                        childAspectRatio: 2.8,
                         children: _roles.map((role) {
                           final selected =
                               _selectedRole == role['value'];
@@ -559,7 +631,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 24),
               child: Text(
-                "© 2026 HATECH Djibouti — TransitTrack",
+                "© 2026 youssouf Mahdi houssein Djibouti — TransitTrack",
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey.withOpacity(0.6),

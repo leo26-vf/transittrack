@@ -9,10 +9,10 @@ class GpsPosition(models.Model):
     longitude  = models.FloatField()
     speed      = models.FloatField(default=0)
     timestamp  = models.DateTimeField()
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True) 
 
     class Meta:
         ordering = ["-timestamp"]
 
     def __str__(self):
-        return f"{self.tracker.imei} @ {self.timestamp}"
+        return f"{self.tracker.imei} @ {self.timestamp}" 

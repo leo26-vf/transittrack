@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../map_screen.dart';
 import '../login_screen.dart';
 
+
 class ClientDashboard extends StatefulWidget {
   final String token;
   const ClientDashboard({super.key, required this.token});
@@ -17,7 +18,7 @@ class _ClientDashboardState extends State<ClientDashboard> {
   static const kWhite     = Colors.white;
   static const kGray      = Color(0xFF888888);
   static const kGrayLight = Color(0xFFF5F5F5);
-  static const kDark      = Color(0xFF1A1A1A);
+  static const kDark      = Color(0xFF1A1A1A); 
 
   List    _vehicles = [];
   bool    _loading  = true;
@@ -104,6 +105,12 @@ class _ClientDashboardState extends State<ClientDashboard> {
                       _NavBtn(Icons.refresh, _loadVehicles),
                       const SizedBox(width: 8),
                       _NavBtn(Icons.logout, _logout),
+                      
+                        
+                          
+                            
+                          
+
                     ]),
                   ],
                 ),

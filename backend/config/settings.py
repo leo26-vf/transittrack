@@ -51,6 +51,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+
             ],
         },
     },
@@ -89,7 +90,7 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-# ── CORS — autorise Flutter Web ───────────────────────────
+# CORS — autorise Flutter Web 
 CORS_ALLOW_ALL_ORIGINS   = True
 CORS_ALLOW_CREDENTIALS   = True
 CORS_ALLOW_METHODS       = [
@@ -125,13 +126,14 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# ── JAZZMIN ───────────────────────────────────────────────
+
+# ── JAZZMIN 
 JAZZMIN_SETTINGS = {
     "site_title":   "TransitTrack",
     "site_header":  "TransitTrack",
     "site_brand":   "TransitTrack",
     "welcome_sign": "Bienvenue sur TransitTrack GPS",
-    "copyright":    "HATECH Djibouti 2026",
+    "copyright":    "youssouf Djibouti 2026",
     "icons": {
         "auth":                  "fas fa-users-cog",
         "auth.user":             "fas fa-user",
@@ -153,3 +155,4 @@ JAZZMIN_UI_TWEAKS = {
     "navbar_fixed":    True,
     "sidebar_fixed":   True,
 }
+

@@ -399,7 +399,7 @@ class _LoginScreenState extends State<LoginScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 24),
               child: Text(
-                "© 2026 HATECH Djibouti — TransitTrack",
+                "© 2026 youssous MAhdi Houssein Djibouti — TransitTrack",
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey.withOpacity(0.6),

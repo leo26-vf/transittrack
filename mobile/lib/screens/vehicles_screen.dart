@@ -15,7 +15,15 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   bool    _loading  = true;
   String? _error;
 
-  // ── Chargement des véhicules depuis Django ──────────
+  // ── Couleurs TransitTrack ───────────────────────────
+  static const kOrange      = Color(0xFFFF6B00);
+  static const kOrangeLight = Color(0xFFFFF3E0);
+  static const kWhite       = Colors.white;
+  static const kGray        = Color(0xFF888888);
+  static const kGrayLight   = Color(0xFFF5F5F5);
+  static const kDark        = Color(0xFF1A1A1A);
+  static const kBorder      = Color(0xFFFFCC88);
+
   @override
   void initState() {
     super.initState();
@@ -43,33 +51,37 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     }
   }
 
-  // ── Supprimer un véhicule ───────────────────────────
   Future<void> _delete(int id, String immat) async {
-    // Confirmation avant suppression
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A3A5C),
+        backgroundColor: kWhite,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16)),
         title: const Text(
           "Confirmer suppression",
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(
+              color: kDark, fontWeight: FontWeight.w700),
         ),
         content: Text(
           "Supprimer $immat ?",
-          style: const TextStyle(color: Color(0xFF8AAFCF)),
+          style: const TextStyle(color: kGray),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: const Text("Annuler",
-                style: TextStyle(color: Color(0xFF8AAFCF))),
+                style: TextStyle(color: kGray)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent),
+              backgroundColor: Colors.redAccent,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+            ),
             child: const Text("Supprimer",
-                style: TextStyle(color: Colors.white)),
+                style: TextStyle(color: kWhite)),
           ),
         ],
       ),
@@ -93,12 +105,11 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     }
   }
 
-  // ── Ouvrir formulaire (ajout ou modification) ───────
   void _openForm({Map? vehicle}) async {
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF0C2340),
+      backgroundColor: kWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
             top: Radius.circular(24)),
@@ -128,44 +139,67 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     ));
   }
 
-  // ── Interface ───────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D1B2A),
+      backgroundColor: kGrayLight,
+
+      // ── Bandeau orange ────────────────────────────
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0C2340),
+        backgroundColor: kOrange,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: kWhite),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
           children: [
-            const Icon(Icons.directions_car,
-                color: Color(0xFF185FA5), size: 20),
-            const SizedBox(width: 8),
+            Container(
+              width: 34, height: 34,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.directions_car,
+                  color: kWhite, size: 20),
+            ),
+            const SizedBox(width: 10),
             Text(
               "Véhicules (${_vehicles.length})",
               style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.bold),
+                color: kWhite,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.white),
+            icon: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.refresh,
+                  color: kWhite, size: 18),
+            ),
             onPressed: _loadVehicles,
           ),
+          const SizedBox(width: 8),
         ],
       ),
 
-      // Bouton + pour ajouter
+      // ── Bouton + ──────────────────────────────────
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        backgroundColor: const Color(0xFF185FA5),
-        icon: const Icon(Icons.add, color: Colors.white),
+        backgroundColor: kOrange,
+        elevation: 4,
+        icon: const Icon(Icons.add, color: kWhite),
         label: const Text("Ajouter",
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(
+                color: kWhite, fontWeight: FontWeight.w600)),
       ),
 
       body: _buildBody(),
@@ -173,65 +207,33 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   }
 
   Widget _buildBody() {
-    // Chargement
     if (_loading) {
       return const Center(
-        child: CircularProgressIndicator(
-            color: Color(0xFF185FA5)),
+        child: CircularProgressIndicator(color: kOrange),
       );
     }
 
-    // Erreur
     if (_error != null) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error,
-                color: Colors.redAccent, size: 48),
+            const Icon(Icons.error_outline,
+                color: Colors.redAccent, size: 56),
             const SizedBox(height: 12),
             Text(_error!,
-                style: const TextStyle(color: Colors.redAccent)),
+                style: const TextStyle(
+                    color: kDark, fontSize: 15)),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: _loadVehicles,
               icon: const Icon(Icons.refresh),
               label: const Text("Réessayer"),
               style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF185FA5)),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // Vide
-    if (_vehicles.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.directions_car,
-                color: Color(0xFF8AAFCF), size: 72),
-            const SizedBox(height: 16),
-            const Text("Aucun véhicule",
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text("Appuyez sur + pour en ajouter",
-              style: TextStyle(color: Color(0xFF8AAFCF))),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => _openForm(),
-              icon: const Icon(Icons.add),
-              label: const Text("Ajouter un véhicule"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF185FA5),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 24, vertical: 12),
+                backgroundColor: kOrange,
+                foregroundColor: kWhite,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
             ),
           ],
@@ -239,10 +241,53 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       );
     }
 
-    // Liste des véhicules
+    if (_vehicles.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 90, height: 90,
+              decoration: BoxDecoration(
+                color: kOrangeLight,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: const Icon(Icons.directions_car,
+                  color: kOrange, size: 50),
+            ),
+            const SizedBox(height: 20),
+            const Text("Aucun véhicule",
+              style: TextStyle(
+                color: kDark,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text("Appuyez sur + pour en ajouter",
+              style: TextStyle(color: kGray, fontSize: 14)),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () => _openForm(),
+              icon: const Icon(Icons.add),
+              label: const Text("Ajouter un véhicule"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: kOrange,
+                foregroundColor: kWhite,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 24, vertical: 14),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: _loadVehicles,
-      color: const Color(0xFF185FA5),
+      color: kOrange,
       child: ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
         itemCount: _vehicles.length,
@@ -261,14 +306,21 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A3A5C),
+        color: kWhite,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: online
-              ? const Color(0xFF1D9E75).withOpacity(0.5)
+              ? kOrange.withOpacity(0.4)
               : Colors.transparent,
           width: 1.5,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -280,16 +332,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               width: 52, height: 52,
               decoration: BoxDecoration(
                 color: online
-                    ? const Color(0xFF1D9E75).withOpacity(0.2)
-                    : Colors.grey.withOpacity(0.2),
+                    ? kOrangeLight
+                    : kGrayLight,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
                 Icons.local_shipping,
-                color: online
-                    ? const Color(0xFF1D9E75)
-                    : Colors.grey,
-                size: 30,
+                color: online ? kOrange : kGray,
+                size: 28,
               ),
             ),
             const SizedBox(width: 14),
@@ -302,8 +352,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                   Text(
                     v['immatriculation'] ?? '',
                     style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                      color: kDark,
+                      fontWeight: FontWeight.w700,
                       fontSize: 16,
                     ),
                   ),
@@ -311,7 +361,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                   Text(
                     "${v['marque'] ?? ''} ${v['modele'] ?? ''}",
                     style: const TextStyle(
-                        color: Color(0xFF8AAFCF), fontSize: 13),
+                        color: kGray, fontSize: 13),
                   ),
                   if (v['chauffeur'] != null &&
                       v['chauffeur'].toString().isNotEmpty) ...[
@@ -319,7 +369,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                     Text(
                       "👤 ${v['chauffeur']}",
                       style: const TextStyle(
-                          color: Color(0xFF8AAFCF), fontSize: 12),
+                          color: kGray, fontSize: 12),
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -331,18 +381,16 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: online
-                              ? const Color(0xFF1D9E75).withOpacity(0.2)
-                              : Colors.grey.withOpacity(0.2),
+                              ? kOrangeLight
+                              : kGrayLight,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           online ? "🟢 En ligne" : "⚫ Hors ligne",
                           style: TextStyle(
-                            color: online
-                                ? const Color(0xFF1D9E75)
-                                : Colors.grey,
+                            color: online ? kOrange : kGray,
                             fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -353,15 +401,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                         Icon(
                           Icons.battery_full,
                           color: battery > 3
-                              ? const Color(0xFF1D9E75)
+                              ? Colors.green
                               : Colors.redAccent,
                           size: 14,
                         ),
                         Text(
                           " $battery/6",
                           style: const TextStyle(
-                              color: Color(0xFF8AAFCF),
-                              fontSize: 11),
+                              color: kGray, fontSize: 11),
                         ),
                       ],
                     ],
@@ -372,20 +419,21 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
             // Menu ⋮
             PopupMenuButton(
-              icon: const Icon(Icons.more_vert,
-                  color: Color(0xFF8AAFCF)),
-              color: const Color(0xFF0C2340),
+              icon: const Icon(Icons.more_vert, color: kGray),
+              color: kWhite,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                    color: Colors.grey.withOpacity(0.2)),
+              ),
               itemBuilder: (_) => [
                 const PopupMenuItem(
                   value: 'edit',
                   child: Row(children: [
-                    Icon(Icons.edit,
-                        color: Color(0xFF185FA5), size: 18),
+                    Icon(Icons.edit, color: kOrange, size: 18),
                     SizedBox(width: 10),
                     Text("Modifier",
-                        style: TextStyle(color: Colors.white)),
+                        style: TextStyle(color: kDark)),
                   ]),
                 ),
                 const PopupMenuItem(
@@ -435,12 +483,20 @@ class _VehicleFormState extends State<VehicleForm> {
   bool    _loading = false;
   String? _error;
 
+  // ── Couleurs ────────────────────────────────────────
+  static const kOrange      = Color(0xFFFF6B00);
+  static const kOrangeLight = Color(0xFFFFF3E0);
+  static const kWhite       = Colors.white;
+  static const kGray        = Color(0xFF888888);
+  static const kGrayLight   = Color(0xFFF5F5F5);
+  static const kDark        = Color(0xFF1A1A1A);
+  static const kBorder      = Color(0xFFFFCC88);
+
   bool get _isEdit => widget.vehicle != null;
 
   @override
   void initState() {
     super.initState();
-    // Si modification — pré-remplir les champs
     if (_isEdit) {
       _immatCtrl.text     = widget.vehicle!['immatriculation'] ?? '';
       _marqueCtrl.text    = widget.vehicle!['marque'] ?? '';
@@ -518,55 +574,81 @@ class _VehicleFormState extends State<VehicleForm> {
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 20, right: 20, top: 24,
+        left: 24, right: 24, top: 28,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
+          // ── Poignée ────────────────────────────────
+          Center(
+            child: Container(
+              width: 40, height: 4,
+              margin: const EdgeInsets.only(bottom: 20),
+              decoration: BoxDecoration(
+                color: Colors.grey.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+
           // ── Titre ──────────────────────────────────
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                width: 44, height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF185FA5).withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(10),
+                  color: kOrangeLight,
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   _isEdit ? Icons.edit : Icons.add,
-                  color: const Color(0xFF185FA5),
+                  color: kOrange,
+                  size: 22,
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                _isEdit
-                    ? "Modifier le véhicule"
-                    : "Nouveau véhicule",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _isEdit
+                        ? "Modifier le véhicule"
+                        : "Nouveau véhicule",
+                    style: const TextStyle(
+                      color: kDark,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    _isEdit
+                        ? "Mettez à jour les informations"
+                        : "Remplissez les informations",
+                    style: const TextStyle(
+                        color: kGray, fontSize: 12),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // ── Erreur ─────────────────────────────────
           if (_error != null)
             Container(
-              padding: const EdgeInsets.all(10),
-              margin: const EdgeInsets.only(bottom: 14),
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: Colors.redAccent.withOpacity(0.15),
+                color: const Color(0xFFFFEEEE),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.redAccent),
+                border: Border.all(
+                    color: Colors.redAccent.withOpacity(0.4)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error,
+                  const Icon(Icons.error_outline,
                       color: Colors.redAccent, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
@@ -589,7 +671,7 @@ class _VehicleFormState extends State<VehicleForm> {
           _buildField(_modeleCtrl, "Modèle *", Icons.car_repair),
           const SizedBox(height: 12),
           _buildField(
-              _chauffeurCtrl, "Chauffeur (optionnel)", Icons.person),
+              _chauffeurCtrl, "Chauffeur (optionnel)", Icons.person_outline),
           const SizedBox(height: 24),
 
           // ── Bouton soumettre ───────────────────────
@@ -599,19 +681,24 @@ class _VehicleFormState extends State<VehicleForm> {
             child: ElevatedButton(
               onPressed: _loading ? null : _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF185FA5),
+                backgroundColor: kOrange,
+                foregroundColor: kWhite,
+                elevation: 0,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(12)),
               ),
               child: _loading
-                  ? const CircularProgressIndicator(
-                      color: Colors.white)
+                  ? const SizedBox(
+                      width: 22, height: 22,
+                      child: CircularProgressIndicator(
+                          color: kWhite, strokeWidth: 2.5),
+                    )
                   : Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          _isEdit ? Icons.save : Icons.add_circle,
-                          color: Colors.white,
+                          _isEdit ? Icons.save : Icons.add_circle_outline,
+                          color: kWhite, size: 20,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -619,8 +706,8 @@ class _VehicleFormState extends State<VehicleForm> {
                               ? "Enregistrer"
                               : "Ajouter le véhicule",
                           style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                            color: kWhite,
+                            fontWeight: FontWeight.w600,
                             fontSize: 15,
                           ),
                         ),
@@ -628,7 +715,7 @@ class _VehicleFormState extends State<VehicleForm> {
                     ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
         ],
       ),
     );
@@ -638,21 +725,23 @@ class _VehicleFormState extends State<VehicleForm> {
       String label, IconData icon) {
     return TextField(
       controller: ctrl,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(
+          fontSize: 14, color: kDark),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Color(0xFF8AAFCF)),
-        prefixIcon: Icon(icon, color: const Color(0xFF8AAFCF)),
+        labelStyle: const TextStyle(color: kGray, fontSize: 13),
+        prefixIcon: Icon(icon, color: kGray, size: 20),
         filled: true,
-        fillColor: const Color(0xFF1A3A5C),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+        fillColor: kWhite,
+        contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16, vertical: 14),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: kBorder, width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-              color: Color(0xFF185FA5), width: 2),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: kOrange, width: 2),
         ),
       ),
     );
